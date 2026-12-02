@@ -33,6 +33,11 @@ is_hyperstack() {
     return 1
 }
 
+# An explicit RUNNER_PLATFORM always wins. A plain Vast.ai container sets none of
+# the VAST_* markers below, so the probe falls through to "generic" - which
+# registers the wrong provider AND skips the Vast teardown API call, leaving the
+# instance billing after the worker exits.
+if [ -z "${RUNNER_PLATFORM:-}" ]; then
 if [ -n "$MODAL_TASK_ID" ] || [ -n "$MODAL_IS_REMOTE" ] || [ -n "$MODAL_ENVIRONMENT" ]; then
     export RUNNER_PLATFORM="modal"
 elif [ -n "$VAST_CONTAINERLABEL" ] || [ -n "$CONTAINER_ID" ] || [ -n "$VAST_TCP_PORT_22" ]; then
@@ -47,6 +52,7 @@ elif is_hyperstack; then
     export RUNNER_PLATFORM="hyperstack"
 else
     export RUNNER_PLATFORM="generic"
+fi
 fi
 
 if command -v nvidia-smi &> /dev/null; then
